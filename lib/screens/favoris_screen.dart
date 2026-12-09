@@ -76,10 +76,18 @@ class _FavorisScreenState extends State<FavorisScreen> {
                         ),
                         child: ListTile(
                           contentPadding: const EdgeInsets.all(12),
-                          leading: const Icon(
-                            Icons.menu_book,
-                            size: 40,
-                            color: AppColors.bleu,
+                          leading: Image.network(
+                            livre.image,
+                            width: 55,
+                            height: 75,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.menu_book,
+                                size: 40,
+                                color: AppColors.bleu,
+                              );
+                            },
                           ),
                           title: Text(
                             livre.titre,
@@ -93,7 +101,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
                               Text(livre.auteur),
                               const SizedBox(height: 8),
                               Text(
-                                '${livre.prix.toStringAsFixed(2)} \$',
+                                '${livre.prix.toStringAsFixed(2).replaceAll(".", ",")} \$',
                                 style: const TextStyle(
                                   color: AppColors.bleu,
                                   fontWeight: FontWeight.bold,
