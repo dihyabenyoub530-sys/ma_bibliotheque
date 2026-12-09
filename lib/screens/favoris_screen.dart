@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/livre_service.dart';
 import '../theme/app_colors.dart';
+import 'detail_livre_screen.dart';
 
 class FavorisScreen extends StatefulWidget {
   const FavorisScreen({super.key});
@@ -75,6 +76,19 @@ class _FavorisScreenState extends State<FavorisScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: ListTile(
+                          onTap: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    DetailLivreScreen(livre: livre),
+                              ),
+                            );
+
+                            if (mounted) {
+                              setState(() {});
+                            }
+                          },
                           contentPadding: const EdgeInsets.all(12),
                           leading: Image.network(
                             livre.image,
