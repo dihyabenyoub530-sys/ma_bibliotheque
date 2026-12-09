@@ -3,6 +3,7 @@ import '../services/livre_service.dart';
 import '../theme/app_colors.dart';
 import 'detail_livre_screen.dart';
 import 'panier_screen.dart';
+import 'favoris_screen.dart';
 
 class LivresScreen extends StatefulWidget {
   const LivresScreen({super.key});
@@ -27,6 +28,15 @@ class _LivresScreenState extends State<LivresScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => const PanierScreen(),
+      ),
+    );
+  }
+
+  void ouvrirFavoris() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FavorisScreen(),
       ),
     );
   }
@@ -219,6 +229,8 @@ class _LivresScreenState extends State<LivresScreen> {
         onTap: (index) {
           if (index == 0 && Navigator.canPop(context)) {
             Navigator.pop(context);
+          } else if (index == 2) {
+            ouvrirFavoris();
           }
         },
         items: const [
