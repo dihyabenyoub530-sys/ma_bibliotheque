@@ -30,6 +30,23 @@ class _DetailLivreScreenState
     );
   }
 
+  void modifierFavori() {
+    setState(() {
+      widget.livre.estFavori = !widget.livre.estFavori;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          widget.livre.estFavori
+              ? 'Livre ajouté aux favoris'
+              : 'Livre retiré des favoris',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final livre = widget.livre;
@@ -39,6 +56,16 @@ class _DetailLivreScreenState
       appBar: AppBar(
         backgroundColor: Colors.white,
         actions: [
+          IconButton(
+            tooltip: 'Favoris',
+            icon: Icon(
+              livre.estFavori
+                  ? Icons.favorite
+                  : Icons.favorite_border,
+              color: AppColors.bleu,
+            ),
+            onPressed: modifierFavori,
+          ),
           IconButton(
             icon: const Icon(
               Icons.shopping_cart_outlined,
