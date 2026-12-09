@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/panier_service.dart';
 import '../theme/app_colors.dart';
+import 'livraison_screen.dart';
 
 class PanierScreen extends StatefulWidget {
   const PanierScreen({super.key});
@@ -234,11 +235,11 @@ class _PanierScreenState extends State<PanierScreen> {
                     onPressed: articles.isEmpty
                         ? null
                         : () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Page de livraison à venir',
-                                ),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const LivraisonScreen(),
                               ),
                             );
                           },
