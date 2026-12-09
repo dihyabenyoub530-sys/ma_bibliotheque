@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'favoris_screen.dart';
 import 'informations_screen.dart';
+import 'adresse_screen.dart';
 
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
@@ -87,12 +88,20 @@ class ProfilScreen extends StatelessWidget {
                 },
               ),
               const Divider(),
-              const ListTile(
-                leading: Icon(
+              ListTile(
+                leading: const Icon(
                   Icons.location_on_outlined,
                   color: AppColors.bleu,
                 ),
-                title: Text('Mon adresse'),
+                title: const Text('Mon adresse'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AdresseScreen(),
+                    ),
+                  );
+                },
               ),
             ],
           ),
