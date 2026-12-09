@@ -109,9 +109,17 @@ class _FavorisScreenState extends State<FavorisScreen> {
                               ),
                             ],
                           ),
-                          trailing: const Icon(
-                            Icons.favorite,
-                            color: AppColors.bleu,
+                          trailing: IconButton(
+                            tooltip: 'Retirer des favoris',
+                            icon: const Icon(
+                              Icons.favorite,
+                              color: AppColors.bleu,
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                livre.estFavori = false;
+                              });
+                            },
                           ),
                         ),
                       );
