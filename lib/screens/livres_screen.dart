@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import '../services/livre_service.dart';
 import '../theme/app_colors.dart';
+import 'detail_livre_screen.dart';
 
 class LivresScreen extends StatefulWidget {
   const LivresScreen({super.key});
@@ -104,76 +106,91 @@ class _LivresScreenState extends State<LivresScreen> {
                           itemBuilder: (context, index) {
                             final livre = livres[index];
 
+                            void ouvrirDetail() {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      DetailLivreScreen(livre: livre),
+                                ),
+                              );
+                            }
+
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 20),
-                              child: Row(
-                                children: [
-                                  Image.network(
-                                    livre.image,
-                                    width: 65,
-                                    height: 85,
-                                    fit: BoxFit.contain,
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const SizedBox(
-                                        width: 65,
-                                        height: 85,
-                                        child: Icon(Icons.menu_book),
-                                      );
-                                    },
-                                  ),
-                                  const SizedBox(width: 15),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          livre.titre,
-                                          style: const TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 5),
-                                        Text(
-                                          '${livre.categorie} · '
-                                          '${livre.disponible ? "Disponible" : "Indisponible"}',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.gris,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 5),
-                                        Text(
-                                          '${livre.prix.toStringAsFixed(2).replaceAll(".", ",")} \$',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ],
+                              child: InkWell(
+                                onTap: ouvrirDetail,
+                                borderRadius: BorderRadius.circular(8),
+                                child: Row(
+                                  children: [
+                                    Image.network(
+                                      livre.image,
+                                      width: 65,
+                                      height: 85,
+                                      fit: BoxFit.contain,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return const SizedBox(
+                                          width: 65,
+                                          height: 85,
+                                          child: Icon(Icons.menu_book),
+                                        );
+                                      },
                                     ),
-                                  ),
-                                  SizedBox(
-                                    width: 48,
-                                    height: 32,
-                                    child: ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.jaune,
-                                        foregroundColor: Colors.white,
-                                        padding: EdgeInsets.zero,
-                                        elevation: 0,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
+                                    const SizedBox(width: 15),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            livre.titre,
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            '${livre.categorie} · '
+                                            '${livre.disponible ? "Disponible" : "Indisponible"}',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.gris,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            '${livre.prix.toStringAsFixed(2).replaceAll(".", ",")} \$',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      onPressed: livre.disponible
-                                          ? () {}
-                                          : null,
-                                      child: const Icon(Icons.add),
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(
+                                      width: 48,
+                                      height: 32,
+                                      child: ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.jaune,
+                                          foregroundColor: Colors.white,
+                                          padding: EdgeInsets.zero,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        onPressed: livre.disponible
+                                            ? ouvrirDetail
+                                            : null,
+                                        child: const Icon(Icons.add),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             );
                           },
