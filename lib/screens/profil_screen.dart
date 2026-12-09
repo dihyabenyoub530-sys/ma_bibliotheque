@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import 'favoris_screen.dart';
+import 'informations_screen.dart';
 
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
@@ -13,10 +15,7 @@ class ProfilScreen extends StatelessWidget {
         backgroundColor: AppColors.blanc,
         title: const Text(
           'Mon profil',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
       body: Center(
@@ -29,11 +28,7 @@ class ProfilScreen extends StatelessWidget {
               const CircleAvatar(
                 radius: 50,
                 backgroundColor: AppColors.jaune,
-                child: Icon(
-                  Icons.person,
-                  size: 60,
-                  color: AppColors.bleu,
-                ),
+                child: Icon(Icons.person, size: 60, color: AppColors.bleu),
               ),
               const SizedBox(height: 20),
               const Text(
@@ -49,17 +44,23 @@ class ProfilScreen extends StatelessWidget {
               const Text(
                 'Gérez votre espace personnel',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.gris,
-                ),
+                style: TextStyle(color: AppColors.gris),
               ),
               const SizedBox(height: 35),
-              const ListTile(
-                leading: Icon(
+              ListTile(
+                leading: const Icon(
                   Icons.person_outline,
                   color: AppColors.bleu,
                 ),
-                title: Text('Mes informations'),
+                title: const Text('Mes informations'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const InformationsScreen(),
+                    ),
+                  );
+                },
               ),
               const Divider(),
               const ListTile(
@@ -80,8 +81,7 @@ class ProfilScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          const FavorisScreen(),
+                      builder: (context) => const FavorisScreen(),
                     ),
                   );
                 },
