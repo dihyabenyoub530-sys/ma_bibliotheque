@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import '../services/livre_service.dart';
 import '../theme/app_colors.dart';
 import 'detail_livre_screen.dart';
+import 'panier_screen.dart';
 
 class LivresScreen extends StatefulWidget {
   const LivresScreen({super.key});
@@ -21,6 +21,15 @@ class _LivresScreenState extends State<LivresScreen> {
     'Sciences',
     'Enfants',
   ];
+
+  void ouvrirPanier() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const PanierScreen(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +53,7 @@ class _LivresScreenState extends State<LivresScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.shopping_cart_outlined),
-            onPressed: () {},
+            onPressed: ouvrirPanier,
           ),
         ],
       ),
