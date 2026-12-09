@@ -13,6 +13,59 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
 
   final formulaire = GlobalKey<FormState>();
 
+  void confirmerCommande() {
+    if (!formulaire.currentState!.validate()) {
+      return;
+    }
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.blanc,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Column(
+            children: [
+              Icon(
+                Icons.check_circle_outline,
+                color: AppColors.bleu,
+                size: 65,
+              ),
+              SizedBox(height: 15),
+              Text(
+                'Commande confirmée !',
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+          content: Text(
+            methode == 'domicile'
+                ? 'Votre commande a été validée dans la simulation. Livraison prévue sous 3 à 5 jours.'
+                : 'Votre commande a été validée dans la simulation. Ramassage en magasin.',
+            textAlign: TextAlign.center,
+          ),
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.jaune,
+                  foregroundColor: AppColors.noir,
+                ),
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                },
+                child: const Text('Terminer'),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -71,7 +124,10 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
 
                   const SizedBox(height: 15),
 
-                  champ('Adresse', 'Adresse complète'),
+                  champ(
+                    'Adresse',
+                    'Adresse complète',
+                  ),
 
                   champ(
                     'Appartement (facultatif)',
@@ -104,17 +160,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: () {
-                      if (formulaire.currentState!.validate()) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Informations de livraison validées',
-                            ),
-                          ),
-                        );
-                      }
-                    },
+                    onPressed: confirmerCommande,
                     child: const Text(
                       'Confirmer la commande',
                     ),
