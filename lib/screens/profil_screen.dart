@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import 'favoris_screen.dart';
 import 'informations_screen.dart';
 import 'adresse_screen.dart';
+import 'commandes_screen.dart';
 
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
@@ -16,7 +17,10 @@ class ProfilScreen extends StatelessWidget {
         backgroundColor: AppColors.blanc,
         title: const Text(
           'Mon profil',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: Center(
@@ -29,7 +33,11 @@ class ProfilScreen extends StatelessWidget {
               const CircleAvatar(
                 radius: 50,
                 backgroundColor: AppColors.jaune,
-                child: Icon(Icons.person, size: 60, color: AppColors.bleu),
+                child: Icon(
+                  Icons.person,
+                  size: 60,
+                  color: AppColors.bleu,
+                ),
               ),
               const SizedBox(height: 20),
               const Text(
@@ -45,7 +53,9 @@ class ProfilScreen extends StatelessWidget {
               const Text(
                 'Gérez votre espace personnel',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.gris),
+                style: TextStyle(
+                  color: AppColors.gris,
+                ),
               ),
               const SizedBox(height: 35),
               ListTile(
@@ -58,18 +68,28 @@ class ProfilScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const InformationsScreen(),
+                      builder: (context) =>
+                          const InformationsScreen(),
                     ),
                   );
                 },
               ),
               const Divider(),
-              const ListTile(
-                leading: Icon(
+              ListTile(
+                leading: const Icon(
                   Icons.shopping_bag_outlined,
                   color: AppColors.bleu,
                 ),
-                title: Text('Mes commandes'),
+                title: const Text('Mes commandes'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const CommandesScreen(),
+                    ),
+                  );
+                },
               ),
               const Divider(),
               ListTile(
@@ -82,7 +102,8 @@ class ProfilScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const FavorisScreen(),
+                      builder: (context) =>
+                          const FavorisScreen(),
                     ),
                   );
                 },
@@ -98,7 +119,8 @@ class ProfilScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const AdresseScreen(),
+                      builder: (context) =>
+                          const AdresseScreen(),
                     ),
                   );
                 },
