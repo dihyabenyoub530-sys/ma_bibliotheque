@@ -66,10 +66,17 @@ class AccueilScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: carte(
-                      context,
-                      'Livres',
-                      Icons.menu_book,
+                    child: GestureDetector(
+                      onTap: () => ouvrirLivres(context),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Image.asset(
+                          'assets/images/accueil.png',
+                          width: 109,
+                          height: 86,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -177,7 +184,7 @@ class AccueilScreen extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
-        if (titre == 'Livres' || titre == 'Recherche') {
+        if (titre == 'Recherche') {
           ouvrirLivres(context);
         }
       },
