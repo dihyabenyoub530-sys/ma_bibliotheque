@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/livre.dart';
 import '../theme/app_colors.dart';
+import '../services/panier_service.dart';
+import 'panier_screen.dart';
 
 class DetailLivreScreen extends StatefulWidget {
   final Livre livre;
@@ -19,6 +21,15 @@ class _DetailLivreScreenState
     extends State<DetailLivreScreen> {
   int quantite = 1;
 
+  void ouvrirPanier() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PanierScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final livre = widget.livre;
@@ -29,29 +40,34 @@ class _DetailLivreScreenState
         backgroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: const Icon(Icons.shopping_cart_outlined),
-            onPressed: () {},
+            icon: const Icon(
+              Icons.shopping_cart_outlined,
+            ),
+            onPressed: ouvrirPanier,
           ),
         ],
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
+          constraints: const BoxConstraints(
+            maxWidth: 420,
+          ),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment:
+                  CrossAxisAlignment.start,
               children: [
                 Center(
                   child: Image.network(
                     livre.image,
-                    width: 260,
-                    height: 220,
+                    height: 230,
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) {
+                    errorBuilder:
+                        (context, error, stackTrace) {
                       return const Icon(
                         Icons.menu_book,
-                        size: 120,
+                        size: 150,
                       );
                     },
                   ),
@@ -62,18 +78,18 @@ class _DetailLivreScreenState
                 Text(
                   livre.titre,
                   style: const TextStyle(
-                    fontSize: 24,
+                    fontSize: 25,
                     fontWeight: FontWeight.bold,
                     color: AppColors.noir,
                   ),
                 ),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
 
                 Text(
                   '${livre.prix.toStringAsFixed(2).replaceAll(".", ",")} \$',
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: AppColors.bleu,
                   ),
@@ -84,7 +100,7 @@ class _DetailLivreScreenState
                 Text(
                   livre.description,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     color: AppColors.gris,
                   ),
                 ),
@@ -106,7 +122,8 @@ class _DetailLivreScreenState
                     border: Border.all(
                       color: Colors.grey.shade300,
                     ),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius:
+                        BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -128,6 +145,7 @@ class _DetailLivreScreenState
                       Text(
                         '$quantite',
                         style: const TextStyle(
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -151,29 +169,30 @@ class _DetailLivreScreenState
 
                 SizedBox(
                   width: double.infinity,
-                  height: 48,
+                  height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.jaune,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius:
+                            BorderRadius.circular(10),
                       ),
                     ),
                     onPressed: livre.disponible
                         ? () {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Panier bientôt disponible',
-                                ),
-                              ),
+                            PanierService.ajouter(
+                              livre,
+                              quantite,
                             );
+
+                            ouvrirPanier();
                           }
                         : null,
-                    child: const Text('Ajouter au panier'),
+                    child: const Text(
+                      'Ajouter au panier',
+                    ),
                   ),
                 ),
               ],
