@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../services/panier_service.dart';
 
 class LivraisonScreen extends StatefulWidget {
   const LivraisonScreen({super.key});
@@ -20,6 +21,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
 
     showDialog<void>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
           backgroundColor: AppColors.blanc,
@@ -55,7 +57,13 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
                   foregroundColor: AppColors.noir,
                 ),
                 onPressed: () {
+                  PanierService.vider();
+
                   Navigator.pop(dialogContext);
+
+                  Navigator.of(context).popUntil(
+                    (route) => route.isFirst,
+                  );
                 },
                 child: const Text('Terminer'),
               ),
@@ -95,6 +103,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 const SizedBox(height: 12),
 
                 choixLivraison(
@@ -254,6 +263,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
           ),
           const SizedBox(height: 5),
           TextFormField(
+            key: ValueKey(titre),
             keyboardType: telephone
                 ? TextInputType.phone
                 : TextInputType.text,
