@@ -17,7 +17,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
 
   final formulaire = GlobalKey<FormState>();
 
-  void confirmerCommande() {
+  Future<void> confirmerCommande() async {
     if (commandeConfirmee) return;
 
     if (!formulaire.currentState!.validate()) {
@@ -36,17 +36,27 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
 
     final total = PanierService.total;
 
-    CommandeService.ajouterCommande(
-      livres: livres,
-      total: total,
-      modeLivraison: methode == 'domicile'
-          ? 'Livraison à domicile'
-          : 'Ramassage en magasin',
-    );
-
     setState(() {
       commandeConfirmee = true;
     });
+    try {
+      await CommandeService.ajouterCommande(
+        livres: livres,
+        total: total,
+        modeLivraison: methode == 'domicile'
+            ? 'Livraison à domicile'
+            : 'Ramassage en magasin',
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        commandeConfirmee = false;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text("Erreur de sauvegarde")));
+      return;
+    }
+    if (!mounted) return;
 
     PanierService.vider();
 

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'screens/accueil_screen.dart';
 import 'theme/app_theme.dart';
+import 'services/commande_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await CommandeService.chargerCommandes();
+
   runApp(const MyApp());
 }
 
