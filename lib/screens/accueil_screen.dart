@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'livres_screen.dart';
 import 'panier_screen.dart';
+import 'favoris_screen.dart';
 
 class AccueilScreen extends StatelessWidget {
   const AccueilScreen({super.key});
@@ -144,6 +145,8 @@ class AccueilScreen extends StatelessWidget {
         onTap: (index) {
           if (index == 1) {
             ouvrirLivres(context);
+          } else if (index == 2) {
+            ouvrirFavoris(context);
           }
         },
         items: const [
@@ -186,6 +189,15 @@ class AccueilScreen extends StatelessWidget {
     );
   }
 
+  void ouvrirFavoris(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FavorisScreen(),
+      ),
+    );
+  }
+
   Widget carte(
     BuildContext context,
     String titre,
@@ -196,6 +208,8 @@ class AccueilScreen extends StatelessWidget {
       onTap: () {
         if (titre == 'Recherche') {
           ouvrirLivres(context);
+        } else if (titre == 'Favoris') {
+          ouvrirFavoris(context);
         }
       },
       child: Container(
