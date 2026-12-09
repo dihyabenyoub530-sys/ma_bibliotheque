@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'favoris_screen.dart';
 
 class ProfilScreen extends StatelessWidget {
   const ProfilScreen({super.key});
@@ -69,12 +70,21 @@ class ProfilScreen extends StatelessWidget {
                 title: Text('Mes commandes'),
               ),
               const Divider(),
-              const ListTile(
-                leading: Icon(
+              ListTile(
+                leading: const Icon(
                   Icons.favorite_border,
                   color: AppColors.bleu,
                 ),
-                title: Text('Mes favoris'),
+                title: const Text('Mes favoris'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const FavorisScreen(),
+                    ),
+                  );
+                },
               ),
               const Divider(),
               const ListTile(
