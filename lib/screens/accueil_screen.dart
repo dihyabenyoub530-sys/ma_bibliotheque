@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import 'livres_screen.dart';
 import 'panier_screen.dart';
 import 'favoris_screen.dart';
+import 'profil_screen.dart';
 
 class AccueilScreen extends StatelessWidget {
   const AccueilScreen({super.key});
@@ -18,10 +20,7 @@ class AccueilScreen extends StatelessWidget {
         leading: const Icon(Icons.menu),
         title: const Text(
           'Ma Bibliothèque',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -34,10 +33,7 @@ class AccueilScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 375),
           child: ListView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 28,
-              vertical: 20,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
             children: [
               const SizedBox(height: 35),
               const Text(
@@ -59,10 +55,7 @@ class AccueilScreen extends StatelessWidget {
               const SizedBox(height: 5),
               const Text(
                 'Découvrez votre prochaine histoire.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.gris,
-                ),
+                style: TextStyle(fontSize: 13, color: AppColors.gris),
               ),
               const SizedBox(height: 35),
               Row(
@@ -82,32 +75,18 @@ class AccueilScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(
-                    child: carte(
-                      context,
-                      'Recherche',
-                      Icons.search,
-                    ),
-                  ),
+                  Expanded(child: carte(context, 'Recherche', Icons.search)),
                 ],
               ),
               const SizedBox(height: 18),
               Row(
                 children: [
                   Expanded(
-                    child: carte(
-                      context,
-                      'Favoris',
-                      Icons.favorite_border,
-                    ),
+                    child: carte(context, 'Favoris', Icons.favorite_border),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: carte(
-                      context,
-                      'Profil',
-                      Icons.person_outline,
-                    ),
+                    child: carte(context, 'Profil', Icons.person_outline),
                   ),
                 ],
               ),
@@ -124,10 +103,7 @@ class AccueilScreen extends StatelessWidget {
               const Text(
                 'Trouvez, sauvegardez et commandez '
                 'vos livres préférés.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.gris,
-                ),
+                style: TextStyle(fontSize: 12, color: AppColors.gris),
               ),
             ],
           ),
@@ -147,6 +123,8 @@ class AccueilScreen extends StatelessWidget {
             ouvrirLivres(context);
           } else if (index == 2) {
             ouvrirFavoris(context);
+          } else if (index == 3) {
+            ouvrirProfil(context);
           }
         },
         items: const [
@@ -174,35 +152,32 @@ class AccueilScreen extends StatelessWidget {
   void ouvrirLivres(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const LivresScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const LivresScreen()),
     );
   }
 
   void ouvrirPanier(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => PanierScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => PanierScreen()),
     );
   }
 
   void ouvrirFavoris(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const FavorisScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const FavorisScreen()),
     );
   }
 
-  Widget carte(
-    BuildContext context,
-    String titre,
-    IconData icone,
-  ) {
+  void ouvrirProfil(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ProfilScreen()),
+    );
+  }
+
+  Widget carte(BuildContext context, String titre, IconData icone) {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
@@ -210,6 +185,8 @@ class AccueilScreen extends StatelessWidget {
           ouvrirLivres(context);
         } else if (titre == 'Favoris') {
           ouvrirFavoris(context);
+        } else if (titre == 'Profil') {
+          ouvrirProfil(context);
         }
       },
       child: Container(
@@ -223,11 +200,7 @@ class AccueilScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(
-              icone,
-              size: 25,
-              color: AppColors.noir,
-            ),
+            Icon(icone, size: 25, color: AppColors.noir),
             Text(
               titre,
               style: const TextStyle(
