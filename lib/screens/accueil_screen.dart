@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'livres_screen.dart';
+import 'panier_screen.dart';
 
 class AccueilScreen extends StatelessWidget {
   const AccueilScreen({super.key});
@@ -21,10 +22,10 @@ class AccueilScreen extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.all(16),
-            child: Icon(Icons.shopping_cart_outlined),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: () => ouvrirPanier(context),
           ),
         ],
       ),
@@ -172,6 +173,15 @@ class AccueilScreen extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (context) => const LivresScreen(),
+      ),
+    );
+  }
+
+  void ouvrirPanier(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PanierScreen(),
       ),
     );
   }
