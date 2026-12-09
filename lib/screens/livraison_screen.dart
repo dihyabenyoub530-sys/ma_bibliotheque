@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 import '../services/panier_service.dart';
+import '../services/commande_service.dart';
 
 class LivraisonScreen extends StatefulWidget {
   const LivraisonScreen({super.key});
@@ -11,64 +13,89 @@ class LivraisonScreen extends StatefulWidget {
 
 class _LivraisonScreenState extends State<LivraisonScreen> {
   String methode = 'domicile';
+  bool commandeConfirmee = false;
 
   final formulaire = GlobalKey<FormState>();
 
   void confirmerCommande() {
+    if (commandeConfirmee) return;
+
     if (!formulaire.currentState!.validate()) {
       return;
     }
+
+    if (PanierService.articles.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Votre panier est vide')));
+      return;
+    }
+
+    final livres = PanierService.articles.entries.map((article) {
+      return '${article.key.titre} x${article.value}';
+    }).toList();
+
+    final total = PanierService.total;
+
+    CommandeService.ajouterCommande(
+      livres: livres,
+      total: total,
+      modeLivraison: methode == 'domicile'
+          ? 'Livraison à domicile'
+          : 'Ramassage en magasin',
+    );
+
+    setState(() {
+      commandeConfirmee = true;
+    });
+
+    PanierService.vider();
 
     showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: AppColors.blanc,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Column(
-            children: [
-              Icon(
-                Icons.check_circle_outline,
-                color: AppColors.bleu,
-                size: 65,
-              ),
-              SizedBox(height: 15),
-              Text(
-                'Commande confirmée !',
-                textAlign: TextAlign.center,
+        return PopScope(
+          canPop: false,
+          child: AlertDialog(
+            backgroundColor: AppColors.blanc,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: const Column(
+              children: [
+                Icon(
+                  Icons.check_circle_outline,
+                  color: AppColors.bleu,
+                  size: 65,
+                ),
+                SizedBox(height: 15),
+                Text('Commande confirmée !', textAlign: TextAlign.center),
+              ],
+            ),
+            content: Text(
+              methode == 'domicile'
+                  ? 'Votre commande a été validée dans la simulation. Livraison prévue sous 3 à 5 jours.\n\nTotal : ${total.toStringAsFixed(2)} \$'
+                  : 'Votre commande a été validée dans la simulation. Ramassage en magasin.\n\nTotal : ${total.toStringAsFixed(2)} \$',
+              textAlign: TextAlign.center,
+            ),
+            actions: [
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.jaune,
+                    foregroundColor: AppColors.noir,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  },
+                  child: const Text('Terminer'),
+                ),
               ),
             ],
           ),
-          content: Text(
-            methode == 'domicile'
-                ? 'Votre commande a été validée dans la simulation. Livraison prévue sous 3 à 5 jours.'
-                : 'Votre commande a été validée dans la simulation. Ramassage en magasin.',
-            textAlign: TextAlign.center,
-          ),
-          actions: [
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.jaune,
-                  foregroundColor: AppColors.noir,
-                ),
-                onPressed: () {
-                  PanierService.vider();
-
-                  Navigator.pop(dialogContext);
-
-                  Navigator.of(context).popUntil(
-                    (route) => route.isFirst,
-                  );
-                },
-                child: const Text('Terminer'),
-              ),
-            ),
-          ],
         );
       },
     );
@@ -82,10 +109,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
         backgroundColor: AppColors.blanc,
         title: const Text(
           'Votre commande',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
       body: Center(
@@ -98,10 +122,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
               children: [
                 const Text(
                   'Méthode de livraison',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 12),
@@ -125,18 +146,12 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
                 if (methode == 'domicile') ...[
                   const Text(
                     'Adresse de livraison',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
 
                   const SizedBox(height: 15),
 
-                  champ(
-                    'Adresse',
-                    'Adresse complète',
-                  ),
+                  champ('Adresse', 'Adresse complète'),
 
                   champ(
                     'Appartement (facultatif)',
@@ -144,10 +159,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
                     obligatoire: false,
                   ),
 
-                  champ(
-                    'Ville et province',
-                    'Ville, province et code postal',
-                  ),
+                  champ('Ville et province', 'Ville, province et code postal'),
                 ],
 
                 champ(
@@ -163,16 +175,14 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.jaune,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppColors.noir,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: confirmerCommande,
-                    child: const Text(
-                      'Confirmer la commande',
-                    ),
+                    onPressed: commandeConfirmee ? null : confirmerCommande,
+                    child: const Text('Confirmer la commande'),
                   ),
                 ),
               ],
@@ -183,11 +193,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
     );
   }
 
-  Widget choixLivraison(
-    String valeur,
-    String titre,
-    String description,
-  ) {
+  Widget choixLivraison(String valeur, String titre, String description) {
     final selectionne = methode == valeur;
 
     return InkWell(
@@ -203,9 +209,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
           color: AppColors.jaune,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: selectionne
-                ? AppColors.bleu
-                : Colors.transparent,
+            color: selectionne ? AppColors.bleu : Colors.transparent,
           ),
         ),
         child: Row(
@@ -223,16 +227,11 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
                 children: [
                   Text(
                     titre,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Text(
                     description,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.gris,
-                    ),
+                    style: const TextStyle(fontSize: 11, color: AppColors.gris),
                   ),
                 ],
               ),
@@ -256,23 +255,16 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
         children: [
           Text(
             titre,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.gris,
-            ),
+            style: const TextStyle(fontSize: 12, color: AppColors.gris),
           ),
           const SizedBox(height: 5),
           TextFormField(
             key: ValueKey(titre),
-            keyboardType: telephone
-                ? TextInputType.phone
-                : TextInputType.text,
+            keyboardType: telephone ? TextInputType.phone : TextInputType.text,
             decoration: InputDecoration(
               hintText: indication,
               filled: true,
-              fillColor: telephone
-                  ? Colors.white
-                  : AppColors.jaune,
+              fillColor: telephone ? Colors.white : AppColors.jaune,
               contentPadding: const EdgeInsets.all(12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(6),
@@ -281,15 +273,12 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(6),
                 borderSide: BorderSide(
-                  color: telephone
-                      ? Colors.grey.shade300
-                      : Colors.transparent,
+                  color: telephone ? Colors.grey.shade300 : Colors.transparent,
                 ),
               ),
             ),
             validator: (value) {
-              if (obligatoire &&
-                  (value == null || value.trim().isEmpty)) {
+              if (obligatoire && (value == null || value.trim().isEmpty)) {
                 return 'Ce champ est obligatoire';
               }
               return null;
