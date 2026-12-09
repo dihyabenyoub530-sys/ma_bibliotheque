@@ -10,11 +10,16 @@ class AccueilScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.blanc,
       appBar: AppBar(
-        backgroundColor: AppColors.jaune,
+        backgroundColor: AppColors.blanc,
+        foregroundColor: AppColors.noir,
+        elevation: 0,
         leading: const Icon(Icons.menu),
         title: const Text(
           'Ma Bibliothèque',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: const [
           Padding(
@@ -25,23 +30,37 @@ class AccueilScreen extends StatelessWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
+          constraints: const BoxConstraints(maxWidth: 375),
           child: ListView(
-            padding: const EdgeInsets.all(28),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 28,
+              vertical: 20,
+            ),
             children: [
-              const SizedBox(height: 30),
+              const SizedBox(height: 35),
               const Text(
-                'Lisez. Explorez.\nApprenez !',
+                'Lisez. Explorez.',
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.noir,
+                ),
+              ),
+              const Text(
+                'Apprenez !',
+                style: TextStyle(
+                  fontSize: 30,
                   fontWeight: FontWeight.bold,
                   color: AppColors.bleu,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 5),
               const Text(
                 'Découvrez votre prochaine histoire.',
-                style: TextStyle(fontSize: 15),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.gris,
+                ),
               ),
               const SizedBox(height: 35),
               Row(
@@ -51,7 +70,6 @@ class AccueilScreen extends StatelessWidget {
                       context,
                       'Livres',
                       Icons.menu_book,
-                      AppColors.jaune,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -60,7 +78,6 @@ class AccueilScreen extends StatelessWidget {
                       context,
                       'Recherche',
                       Icons.search,
-                      AppColors.jaune,
                     ),
                   ),
                 ],
@@ -73,7 +90,6 @@ class AccueilScreen extends StatelessWidget {
                       context,
                       'Favoris',
                       Icons.favorite_border,
-                      AppColors.jaune,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -82,7 +98,6 @@ class AccueilScreen extends StatelessWidget {
                       context,
                       'Profil',
                       Icons.person_outline,
-                      AppColors.jaune,
                     ),
                   ),
                 ],
@@ -91,8 +106,9 @@ class AccueilScreen extends StatelessWidget {
               const Text(
                 'Une bibliothèque pensée pour vous.',
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
+                  color: AppColors.noir,
                 ),
               ),
               const SizedBox(height: 8),
@@ -100,7 +116,7 @@ class AccueilScreen extends StatelessWidget {
                 'Trouvez, sauvegardez et commandez '
                 'vos livres préférés.',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 12,
                   color: AppColors.gris,
                 ),
               ),
@@ -113,6 +129,9 @@ class AccueilScreen extends StatelessWidget {
         backgroundColor: AppColors.blanc,
         selectedItemColor: AppColors.bleu,
         unselectedItemColor: AppColors.gris,
+        selectedFontSize: 11,
+        unselectedFontSize: 11,
+        iconSize: 22,
         currentIndex: 0,
         onTap: (index) {
           if (index == 1) {
@@ -125,7 +144,7 @@ class AccueilScreen extends StatelessWidget {
             label: 'Accueil',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.menu_book),
+            icon: Icon(Icons.menu_book_outlined),
             label: 'Livres',
           ),
           BottomNavigationBarItem(
@@ -154,7 +173,6 @@ class AccueilScreen extends StatelessWidget {
     BuildContext context,
     String titre,
     IconData icone,
-    Color couleur,
   ) {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
@@ -167,18 +185,24 @@ class AccueilScreen extends StatelessWidget {
         height: 86,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: couleur,
+          color: AppColors.jaune,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(icone, size: 25),
+            Icon(
+              icone,
+              size: 25,
+              color: AppColors.noir,
+            ),
             Text(
               titre,
               style: const TextStyle(
-                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: AppColors.noir,
               ),
             ),
           ],
