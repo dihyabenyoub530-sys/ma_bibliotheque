@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_colors.dart';
 
 class AdresseScreen extends StatefulWidget {
@@ -9,26 +10,54 @@ class AdresseScreen extends StatefulWidget {
 }
 
 class _AdresseScreenState extends State<AdresseScreen> {
-  static String adresse = '';
-  static String ville = '';
-  static String province = '';
-  static String codePostal = '';
-
   final _formKey = GlobalKey<FormState>();
 
-  late final TextEditingController adresseController;
-  late final TextEditingController villeController;
-  late final TextEditingController provinceController;
-  late final TextEditingController codePostalController;
+  final adresseController = TextEditingController();
+  final villeController = TextEditingController();
+  final provinceController = TextEditingController();
+  final codePostalController = TextEditingController();
+
+  bool chargement = true;
+  bool enregistrement = false;
 
   @override
   void initState() {
     super.initState();
+    chargerAdresse();
+  }
 
-    adresseController = TextEditingController(text: adresse);
-    villeController = TextEditingController(text: ville);
-    provinceController = TextEditingController(text: province);
-    codePostalController = TextEditingController(text: codePostal);
+  Future<void> chargerAdresse() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      if (!mounted) return;
+
+      adresseController.text =
+          prefs.getString('profil_adresse') ?? '';
+
+      villeController.text =
+          prefs.getString('profil_ville') ?? '';
+
+      provinceController.text =
+          prefs.getString('profil_province') ?? '';
+
+      codePostalController.text =
+          prefs.getString('profil_code_postal') ?? '';
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Impossible de charger votre adresse.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          chargement = false;
+        });
+      }
+    }
   }
 
   @override
@@ -40,21 +69,61 @@ class _AdresseScreenState extends State<AdresseScreen> {
     super.dispose();
   }
 
-  void enregistrer() {
+  Future<void> enregistrer() async {
+    if (enregistrement || chargement) return;
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    adresse = adresseController.text.trim();
-    ville = villeController.text.trim();
-    province = provinceController.text.trim();
-    codePostal = codePostalController.text.trim().toUpperCase();
+    final adresse = adresseController.text.trim();
+    final ville = villeController.text.trim();
+    final province = provinceController.text.trim();
+    final codePostal =
+        codePostalController.text.trim().toUpperCase();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Adresse enregistrée avec succès !'),
-      ),
-    );
+    setState(() {
+      enregistrement = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final resultats = await Future.wait([
+        prefs.setString('profil_adresse', adresse),
+        prefs.setString('profil_ville', ville),
+        prefs.setString('profil_province', province),
+        prefs.setString('profil_code_postal', codePostal),
+      ]);
+
+      if (resultats.contains(false)) {
+        throw Exception('Erreur de sauvegarde');
+      }
+
+      if (!mounted) return;
+
+      codePostalController.text = codePostal;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Adresse enregistrée avec succès !'),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Impossible de sauvegarder votre adresse.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          enregistrement = false;
+        });
+      }
+    }
   }
 
   @override
@@ -71,83 +140,90 @@ class _AdresseScreenState extends State<AdresseScreen> {
           ),
         ),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.all(24),
-              children: [
-                const CircleAvatar(
-                  radius: 45,
-                  backgroundColor: AppColors.jaune,
-                  child: Icon(
-                    Icons.location_on_outlined,
-                    size: 50,
-                    color: AppColors.bleu,
-                  ),
-                ),
-                const SizedBox(height: 25),
-                const Text(
-                  'Adresse de livraison',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 30),
-                champ(
-                  'Adresse',
-                  Icons.home_outlined,
-                  adresseController,
-                ),
-                const SizedBox(height: 20),
-                champ(
-                  'Ville',
-                  Icons.location_city,
-                  villeController,
-                ),
-                const SizedBox(height: 20),
-                champ(
-                  'Province',
-                  Icons.map_outlined,
-                  provinceController,
-                ),
-                const SizedBox(height: 20),
-                champ(
-                  'Code postal',
-                  Icons.markunread_mailbox_outlined,
-                  codePostalController,
-                  estCodePostal: true,
-                ),
-                const SizedBox(height: 30),
-                SizedBox(
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: enregistrer,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.jaune,
-                      foregroundColor: AppColors.noir,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+      body: chargement
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.all(24),
+                    children: [
+                      const CircleAvatar(
+                        radius: 45,
+                        backgroundColor: AppColors.jaune,
+                        child: Icon(
+                          Icons.location_on_outlined,
+                          size: 50,
+                          color: AppColors.bleu,
+                        ),
                       ),
-                    ),
-                    child: const Text(
-                      'Enregistrer',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(height: 25),
+                      const Text(
+                        'Adresse de livraison',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 30),
+                      champ(
+                        'Adresse',
+                        Icons.home_outlined,
+                        adresseController,
+                      ),
+                      const SizedBox(height: 20),
+                      champ(
+                        'Ville',
+                        Icons.location_city,
+                        villeController,
+                      ),
+                      const SizedBox(height: 20),
+                      champ(
+                        'Province',
+                        Icons.map_outlined,
+                        provinceController,
+                      ),
+                      const SizedBox(height: 20),
+                      champ(
+                        'Code postal',
+                        Icons.markunread_mailbox_outlined,
+                        codePostalController,
+                        estCodePostal: true,
+                      ),
+                      const SizedBox(height: 30),
+                      SizedBox(
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed:
+                              enregistrement ? null : enregistrer,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.jaune,
+                            foregroundColor: AppColors.noir,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            enregistrement
+                                ? 'Enregistrement...'
+                                : 'Enregistrer',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -159,6 +235,7 @@ class _AdresseScreenState extends State<AdresseScreen> {
   }) {
     return TextFormField(
       controller: controller,
+      enabled: !enregistrement,
       decoration: InputDecoration(
         labelText: titre,
         prefixIcon: Icon(
