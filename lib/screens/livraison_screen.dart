@@ -101,7 +101,7 @@ class _LivraisonScreenState extends State<LivraisonScreen> {
       return '${article.key.titre} x${article.value}';
     }).toList();
 
-    final total = PanierService.total;
+    final total = PanierService.totalAvecTaxes;
     final livraisonDomicile = methode == 'domicile';
 
     setState(() {

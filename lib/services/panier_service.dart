@@ -1,7 +1,10 @@
+
 import '../models/livre.dart';
 
 class PanierService {
   static final Map<Livre, int> articles = {};
+
+  static const double tauxTaxes = 0.13;
 
   // Ajouter un livre au panier
   static void ajouter(Livre livre, int quantite) {
@@ -31,7 +34,7 @@ class PanierService {
     }
   }
 
-  // Calculer le prix total
+  // Calculer le sous-total
   static double get total {
     double montant = 0;
 
@@ -40,6 +43,16 @@ class PanierService {
     });
 
     return montant;
+  }
+
+  // Calculer les taxes
+  static double get taxes {
+    return (total * tauxTaxes * 100).round() / 100;
+  }
+
+  // Calculer le total avec taxes
+  static double get totalAvecTaxes {
+    return total + taxes;
   }
 
   // Calculer le nombre total de livres
