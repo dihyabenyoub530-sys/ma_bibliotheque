@@ -1,4 +1,7 @@
+import '../services/favoris_service.dart';
+
 import 'package:flutter/material.dart';
+
 import '../services/livre_service.dart';
 import '../theme/app_colors.dart';
 import 'detail_livre_screen.dart';
@@ -23,10 +26,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
         backgroundColor: AppColors.blanc,
         title: const Text(
           'Mes favoris',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
       body: Center(
@@ -56,9 +56,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
                         Text(
                           'Retrouvez ici vos livres préférés.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.gris,
-                          ),
+                          style: TextStyle(color: AppColors.gris),
                         ),
                       ],
                     ),
@@ -105,9 +103,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
                           ),
                           title: Text(
                             livre.titre,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,6 +128,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
                             onPressed: () {
                               setState(() {
                                 livre.estFavori = false;
+                                FavorisService.sauvegarderFavoris();
                               });
                             },
                           ),

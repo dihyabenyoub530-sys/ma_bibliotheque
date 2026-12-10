@@ -1,4 +1,7 @@
+import '../services/favoris_service.dart';
+
 import 'package:flutter/material.dart';
+
 import '../models/livre.dart';
 import '../theme/app_colors.dart';
 import '../services/panier_service.dart';
@@ -7,32 +10,26 @@ import 'panier_screen.dart';
 class DetailLivreScreen extends StatefulWidget {
   final Livre livre;
 
-  const DetailLivreScreen({
-    super.key,
-    required this.livre,
-  });
+  const DetailLivreScreen({super.key, required this.livre});
 
   @override
-  State<DetailLivreScreen> createState() =>
-      _DetailLivreScreenState();
+  State<DetailLivreScreen> createState() => _DetailLivreScreenState();
 }
 
-class _DetailLivreScreenState
-    extends State<DetailLivreScreen> {
+class _DetailLivreScreenState extends State<DetailLivreScreen> {
   int quantite = 1;
 
   void ouvrirPanier() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => PanierScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => PanierScreen()),
     );
   }
 
   void modifierFavori() {
     setState(() {
       widget.livre.estFavori = !widget.livre.estFavori;
+      FavorisService.sauvegarderFavoris();
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -59,43 +56,32 @@ class _DetailLivreScreenState
           IconButton(
             tooltip: 'Favoris',
             icon: Icon(
-              livre.estFavori
-                  ? Icons.favorite
-                  : Icons.favorite_border,
+              livre.estFavori ? Icons.favorite : Icons.favorite_border,
               color: AppColors.bleu,
             ),
             onPressed: modifierFavori,
           ),
           IconButton(
-            icon: const Icon(
-              Icons.shopping_cart_outlined,
-            ),
+            icon: const Icon(Icons.shopping_cart_outlined),
             onPressed: ouvrirPanier,
           ),
         ],
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 420,
-          ),
+          constraints: const BoxConstraints(maxWidth: 420),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
                   child: Image.network(
                     livre.image,
                     height: 230,
                     fit: BoxFit.contain,
-                    errorBuilder:
-                        (context, error, stackTrace) {
-                      return const Icon(
-                        Icons.menu_book,
-                        size: 150,
-                      );
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Icon(Icons.menu_book, size: 150);
                     },
                   ),
                 ),
@@ -126,40 +112,28 @@ class _DetailLivreScreenState
 
                 Text(
                   livre.description,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: AppColors.gris,
-                  ),
+                  style: const TextStyle(fontSize: 16, color: AppColors.gris),
                 ),
 
                 const SizedBox(height: 45),
 
                 const Text(
                   'Quantité',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
 
                 const SizedBox(height: 10),
 
                 Container(
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Colors.grey.shade300,
-                    ),
-                    borderRadius:
-                        BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade300),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(
-                          Icons.remove,
-                          color: AppColors.bleu,
-                        ),
+                        icon: const Icon(Icons.remove, color: AppColors.bleu),
                         onPressed: quantite > 1
                             ? () {
                                 setState(() {
@@ -178,10 +152,7 @@ class _DetailLivreScreenState
                       ),
 
                       IconButton(
-                        icon: const Icon(
-                          Icons.add,
-                          color: AppColors.bleu,
-                        ),
+                        icon: const Icon(Icons.add, color: AppColors.bleu),
                         onPressed: () {
                           setState(() {
                             quantite++;
@@ -203,23 +174,17 @@ class _DetailLivreScreenState
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     onPressed: livre.disponible
                         ? () {
-                            PanierService.ajouter(
-                              livre,
-                              quantite,
-                            );
+                            PanierService.ajouter(livre, quantite);
 
                             ouvrirPanier();
                           }
                         : null,
-                    child: const Text(
-                      'Ajouter au panier',
-                    ),
+                    child: const Text('Ajouter au panier'),
                   ),
                 ),
               ],
